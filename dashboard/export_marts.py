@@ -8,6 +8,7 @@ TABLOLAR = [
     "dim_ev_sahibi",
     "fct_ilan_performans",
     "mart_mahalle_ozet",
+    "ml_ozellik_tablosu",
 ]
 
 CIKTI_KLASORU.mkdir(parents=True, exist_ok=True)
