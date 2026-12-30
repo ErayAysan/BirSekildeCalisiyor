@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: ml_ozellik_tablosu
+    description: >
+      Fiyat tahmin modeli için özellik tablosu. Her satır bir ilan.
+      Sadece yeni ilan girilirken bilinebilecek özellikler içerir (veri
+      sızıntısını önlemek için puan, yorum ve doluluk alınmamıştır).
+      Hedef değişken: hedef_fiyat_usd.
+    columns:
+      - name: ilan_id
+        data_tests: [unique, not_null]
+      - name: hedef_fiyat_usd
+        description: "Tahmin edilecek gecelik fiyat (USD)"
+        data_tests: [not_null]
+      - name: mulk_tipi
+        description: "Az görülen mülk tipleri 'Diğer' altında toplanmıştır"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Ev', 'Daire', 'Müstakil sıra ev', 'Kondominyum', 'Diğer']
