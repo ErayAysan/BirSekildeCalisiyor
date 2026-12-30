@@ -2,3 +2,7 @@ dbt-core==1.12.6
 dbt-duckdb==1.11.1
 pandas
 openpyxl
+scikit-learn==1.10.0
+matplotlib
+joblib
+streamlit
