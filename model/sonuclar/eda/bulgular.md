@@ -1,0 +1,5 @@
+# Keşifsel Veri Analizi (EDA) Bulguları
+
+1. **Fiyat dağılımı sağa çarpık ve aykırı değerler içeriyor:** Gecelik fiyatların medyanı 100 USD iken ortalaması 127,98 USD (standart sapma: 90,25 USD). İlanların %75'i 150 USD ve altında olmasına rağmen 1.000 USD'ye kadar çıkan pahalı ilanlar ortalamayı yukarı çekiyor.
+2. **Fiyatı en güçlü belirleyen sayısal özellikler büyüklükle ilgili:** Gecelik fiyatla en yüksek pozitif korelasyona sahip değişkenler `kapasite` (0,65) ve `yatak_odasi_sayisi` (0,63). İlanın ağırlayabildiği kişi ve oda sayısı arttıkça fiyat belirgin şekilde yükseliyor.
+3. **Bölge medyan gelirinin tek başına doğrusal etkisi zayıf, veri seti ise oldukça temiz:** `bolge_medyan_geliri_usd` ile fiyat arasındaki korelasyon düşük (0,10); bu da fiyatın tek başına mahalle gelirinden ziyade ilan özellikleri ve oda tipiyle şekillendiğini gösteriyor. Ayrıca eksik değer yalnızca `super_ev_sahibi` sütununda 2 satırda bulunuyor (ön işleme adımında temizleniyor).
