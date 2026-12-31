@@ -1,0 +1,7 @@
+{
+  "model": "Doğrusal Regresyon",
+  "MAE": 36.01,
+  "RMSE": 59.04,
+  "R2": 0.571,
+  "CV_MAE_ortalama": 38.18
+}
