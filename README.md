@@ -151,6 +151,46 @@ Oluşan CSV'ler `dashboard/data/` klasörüne yazılır ve Looker Studio'ya yük
 
 **Census verisini yeniden çekme (isteğe bağlı):** census.gov'dan ücretsiz API anahtarı alıp `CENSUS_API_KEY` ortam değişkeni olarak tanımlayın, sonra proje ana klasöründen `python data/fetch_census.py` çalıştırın. CSV repoda hazır olduğu için bu adım zorunlu değildir.
 
+## Bölüm 2: Fiyat Tahmin Modeli ve Uygulama
+
+**Canlı uygulama:** https://birsekildecalisiyor-airbnb.streamlit.app
+
+**Problem:** Yeni ilan açan bir ev sahibine, ilanın özelliklerinden yola çıkarak gecelik fiyat önermek (regresyon). Hedef değişken `hedef_fiyat_usd`.
+
+**Özellikler:** dbt'deki `ml_ozellik_tablosu` modelinden gelir: mahalle grubu, oda tipi, mülk tipi, iptal politikası, kapasite, yatak odası sayısı, süper ev sahibi ve Census'tan bölge medyan geliri. Puan, yorum sayısı ve doluluk, yeni bir ilanda bulunmadığı için veri sızıntısını önlemek amacıyla modele alınmadı.
+
+**Yöntem:** Veri %80 eğitim / %20 test olarak ayrıldı (`random_state=42`). Kategorik sütunlar One-Hot Encoding ile, sayısal sütunlar (lineer modelde) StandardScaler ile hazırlandı. Ön işleme ve model tek bir scikit-learn `Pipeline` içinde; uygulama da aynı ön işleme modülünü (`model/on_isleme.py`) kullanır.
+
+| Model              | MAE ($) | RMSE ($) | R²    | 5 katlı CV MAE ($) |
+| ------------------ | ------- | -------- | ----- | ------------------ |
+| Doğrusal Regresyon | 36,01   | 59,04    | 0,571 | 38,18              |
+| Random Forest      | 35,53   | 58,23    | 0,582 | 37,70              |
+
+Random Forest tüm metriklerde daha iyi olduğu için seçildi ve `model/fiyat_modeli.joblib` olarak kaydedildi. En önemli özellikler yatak odası sayısı, kapasite ve oda tipidir; bu sonuç keşifsel analizdeki korelasyonlarla (kapasite 0,65, yatak odası 0,63) uyumludur.
+
+| Adım                               | Dosya                                                   | Geliştirici |
+| ---------------------------------- | ------------------------------------------------------- | ----------- |
+| Özellik tablosu (dbt)              | `dbt/airbnb_dbt/models/marts/ml_ozellik_tablosu.sql`    | Hakan       |
+| Ortak ön işleme                    | `model/on_isleme.py`                                    | Eray        |
+| Keşifsel veri analizi              | `model/01_kesifsel_analiz.py`, `model/sonuclar/eda/`    | Hakan       |
+| 1. algoritma: Doğrusal Regresyon   | `model/02_lineer_regresyon.py`                          | Suden       |
+| 2. algoritma: Random Forest        | `model/03_random_forest.py`                             | Zeynep      |
+| Streamlit uygulaması ve deployment | `app/app.py`                                            | Eray        |
+| Model kartı                        | `model/MODEL_KARTI.md`                                  | Herkes      |
+
+**Uygulama:** Kullanıcı ilan bilgilerini girer; uygulama fiyat önerisi, fiyat segmenti (Ekonomik / Orta / Lüks) ve aynı mahalle ve oda tipindeki benzer ilanların medyan fiyatı ile %25–%75 aralığını gösterir. Uygulama Streamlit Community Cloud'da `main` dalından yayınlanır; `main`'e yapılan her push sonrası otomatik güncellenir.
+
+**Modeli ve uygulamayı yerelde çalıştırma** (proje ana klasöründen, sanal ortam açıkken):
+
+```bash
+python model/01_kesifsel_analiz.py
+python model/02_lineer_regresyon.py
+python model/03_random_forest.py
+python -m streamlit run app/app.py
+```
+
+Model dosyası scikit-learn 1.10.0 ile kaydedildiği için `requirements.txt` içindeki sürüm sabitlenmiştir.
+
 ## Sınırlılıklar
 
 - Veri 2016 yılına aittir; bulgular bugünkü Seattle pazarını birebir yansıtmayabilir.
