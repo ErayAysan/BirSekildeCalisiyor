@@ -155,6 +155,8 @@ Oluşan CSV'ler `dashboard/data/` klasörüne yazılır ve Looker Studio'ya yük
 
 **Canlı uygulama:** https://birsekildecalisiyor-airbnb.streamlit.app
 
+![Model Sonuçları](dashboard/ekran_goruntuleri/model_sonuclari.png)
+
 **Problem:** Yeni ilan açan bir ev sahibine, ilanın özelliklerinden yola çıkarak gecelik fiyat önermek (regresyon). Hedef değişken `hedef_fiyat_usd`.
 
 **Özellikler:** dbt'deki `ml_ozellik_tablosu` modelinden gelir: mahalle grubu, oda tipi, mülk tipi, iptal politikası, kapasite, yatak odası sayısı, süper ev sahibi ve Census'tan bölge medyan geliri. Puan, yorum sayısı ve doluluk, yeni bir ilanda bulunmadığı için veri sızıntısını önlemek amacıyla modele alınmadı.
